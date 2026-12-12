@@ -1,8 +1,8 @@
 
 Once the system was tested and functionality was verified, demonstration videos were taken to record progress and assess navigation speed. 
-A recording of the official demonstration run can be found in the following folder: 
+[A recording of the official demonstration run](https://drive.google.com/drive/folders/1QZ6yaWRpKmJH72pDhY4ufrggPcwHhLBG?usp=sharing) was taken to verify course completion.
 
-[Recordings of additional trials](https://drive.google.com/drive/folders/1YEgXSyf1Bh8eXgcmAbCSQ2Z4_ichedns?usp=sharing) were also taken to establish repeatability and a mean course completion time.
+[Recordings of additional trials](https://drive.google.com/drive/folders/1YEgXSyf1Bh8eXgcmAbCSQ2Z4_ichedns?usp=sharing) were also taken to establish repeatability and establish a mean course completion time.
 
 As shown in the recorded demonstrations, Romi was able to successfully navigate to all required checkpoints (CP#0 - CP#8) throughout the course with an average completion time of 44 seconds. 
 
