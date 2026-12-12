@@ -4,7 +4,7 @@ theme: just-the-docs
 
 url: "https://RT5x.github.io"
 baseurl: "/ME4305_TermProject.github.io"
-
+favicon_ico: "/assets/favicon.ico"
 color_scheme: project
 
 aux_links:
