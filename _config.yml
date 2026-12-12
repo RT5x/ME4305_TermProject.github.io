@@ -9,17 +9,17 @@ aux_links:
 
 nav_external_links:
   - title: Project Overview
-    url: "https://<username>.github.io/<repository>/#project-overview"
+    url: "https://RT5x.github.io/ME4305_TermProject.github.io/#project-overview"
     hide_icon: true
   - title: Project Strategy
-    url: "https://<username>.github.io/<repository>/#project-strategy"
+    url: "https://RT5x.github.io/ME4305_TermProject.github.io/#project-strategy"
     hide_icon: true
   - title: Evidence and Diagrams
-    url: "https://<username>.github.io/<repository>/#evidence-diagrams"
+    url: "https://RT5x.github.io/ME4305_TermProject.github.io/#evidence-diagrams"
     hide: true
   - title: Demonstration Videos
-    url: "https://<username>.github.io/<repository>/#demos"
+    url: "https://RT5x.github.io/ME4305_TermProject.github.io/#demos"
     hide: true
   - title: Diagrams and Evidence
-    url: "https://<username>.github.io/<repository>/#diagrams-evidence"
+    url: "https://RT5x.github.io/ME4305_TermProject.github.io/#diagrams-evidence"
     hide: true
