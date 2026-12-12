@@ -6,8 +6,6 @@ nav_order: 1
 
 ## ME 4305 Term Project | Fall 2026
 
-December 12, 2026
-
 Adam Ghatta
 
 Team: Mecha13
