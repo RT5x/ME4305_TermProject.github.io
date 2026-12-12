@@ -1,4 +1,3 @@
-
 ---
 title: Theory and Implementation
 nav_order: 4
