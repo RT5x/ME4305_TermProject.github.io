@@ -4,6 +4,38 @@ Once the system was tested and functionality was verified, demonstration videos 
 
 [Recordings of additional trials](https://drive.google.com/drive/folders/1YEgXSyf1Bh8eXgcmAbCSQ2Z4_ichedns?usp=sharing) were also taken to establish repeatability and establish a mean course completion time.
 
+Additional Demonstration Trial 1:
+<iframe
+  width="560"
+  height="315"
+  src="https://www.youtube-nocookie.com/embed/zXPYiqfIIpg"
+  title="Project Demonstration - Trial 1"
+  frameborder="0"
+  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+  allowfullscreen>
+</iframe>
+Additional Demonstration Trial 2:
+<iframe
+  width="560"
+  height="315"
+  src="https://www.youtube-nocookie.com/embed/6QSoiZG8FJI"
+  title="Project Demonstration - Trial 2"
+  frameborder="0"
+  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+  allowfullscreen>
+</iframe>
+Additional Demonstration Trial 3:
+<iframe
+  width="560"
+  height="315"
+  src="https://www.youtube-nocookie.com/embed/WNGO13G-xmQ"
+  title="Project Demonstration - Trial 3"
+  frameborder="0"
+  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+  allowfullscreen>
+</iframe>
+
+
 As shown in the recorded demonstrations, Romi was able to successfully navigate to all required checkpoints (CP#0 - CP#8) throughout the course with an average completion time of 44 seconds. 
 
 At this stage of development, the primary limiting factors for speed are line following and detection. At high speeds (wheel velocities > 12 rad/s), it was observed that Romi lost track of the line or failed to detect a change in contrast due to the rapid change as it moved over a dark region. This could be addressed by optimizing timing and latency of the line following task to allow it to read from the IR sensor more frequently. Using a wider sensor array would also help establish a wider range of acceptable turning radii to allow for more repeatable line capture after transitioning between lines at higher speeds.
