@@ -15,11 +15,11 @@ nav_external_links:
     url: "https://RT5x.github.io/ME4305_TermProject.github.io/#project-strategy"
     hide_icon: true
   - title: Evidence and Diagrams
-    url: "https://RT5x.github.io/ME4305_TermProject.github.io/#evidence-diagrams"
+    url: "https://RT5x.github.io/ME4305_TermProject.github.io/#theory-implementation"
     hide: true
   - title: Demonstration Videos
-    url: "https://RT5x.github.io/ME4305_TermProject.github.io/#demos"
+    url: "https://RT5x.github.io/ME4305_TermProject.github.io/#diagrams-evidence"
     hide: true
   - title: Diagrams and Evidence
-    url: "https://RT5x.github.io/ME4305_TermProject.github.io/#diagrams-evidence"
+    url: "https://RT5x.github.io/ME4305_TermProject.github.io/#demos"
     hide: true
