@@ -19,10 +19,10 @@ nav_external_links:
     hide_icon: true
   - title: Theory and Implementation
     url: "https://RT5x.github.io/ME4305_TermProject.github.io/#theory-implementation"
-    hide: true
+    hide_icon: true
   - title: Diagrams and Evidence
     url: "https://RT5x.github.io/ME4305_TermProject.github.io/#diagrams-evidence"
-    hide: true
+    hide_icon: true
   - title: Demonstration Videos
     url: "https://RT5x.github.io/ME4305_TermProject.github.io/#demos"
-    hide: true
+    hide_icon: true
