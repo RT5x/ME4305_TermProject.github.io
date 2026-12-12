@@ -17,3 +17,9 @@ nav_external_links:
   - title: Evidence and Diagrams
     url: "https://<username>.github.io/<repository>/#evidence-diagrams"
     hide: true
+  - title: Demonstration Videos
+    url: "https://<username>.github.io/<repository>/#demos"
+    hide: true
+  - title: Diagrams and Evidence
+    url: "https://<username>.github.io/<repository>/#diagrams-evidence"
+    hide: true
