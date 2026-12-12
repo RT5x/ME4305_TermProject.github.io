@@ -1,5 +1,10 @@
----
-title: Demonstration Videos
-nav_order: 6
----
-Demonstration videos
+
+Once the system was tested and functionality was verified, demonstration videos were taken to record progress and assess navigation speed. 
+A recording of the official demonstration run can be found in the following folder: 
+
+Recordings of three additional trials used to establish repeatability can be found in the following folder: https://drive.google.com/drive/folders/1YEgXSyf1Bh8eXgcmAbCSQ2Z4_ichedns?usp=sharing
+
+As shown in the recorded demonstrations, Romi was able to successfully navigate to all required checkpoints (CP#0 - CP#8) throughout the course with an average completion time of 44 seconds. 
+
+At this stage of development, the primary limiting factors for speed are line following and detection. At high speeds (wheel velocities > 12 rad/s), it was observed that Romi lost track of the line or failed to detect a change in contrast due to the rapid change as it moved over a dark region. This could be addressed by optimizing timing and latency of the line following task to allow it to read from the IR sensor more frequently. Using a wider sensor array would also help establish a wider range of acceptable turning radii to allow for more repeatable line capture after transitioning between lines at higher speeds.
+
