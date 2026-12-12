@@ -3,21 +3,7 @@ title: Home
 layout: home
 nav_order: 1
 ---
-title: Project Overview
-nav_order: 2
----
-title: Project Strategy
-nav_order: 3
----
-title: Theory and Implementation
-nav_order: 4
----
-title: Diagrams and Evidence
-nav_order: 5
----
-title: Demonstration Videos
-nav_order: 6
----
+
 ## ME 4305 Term Project | Fall 2026
 
 December 12, 2026
