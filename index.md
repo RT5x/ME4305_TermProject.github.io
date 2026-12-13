@@ -6,9 +6,11 @@ nav_order: 1
 
 ## ME 4305 Term Project | Fall 2026
 
-Adam Ghatta
+Cal Poly Mechatronics II Final Project Portfolio.
 
-Team: Mecha13
+Team: mecha13
+
+Members: Adam Ghatta and Alvey Jardines
 
 ## Project Overview {#project-overview}
 
