@@ -5,7 +5,7 @@ To enable cooperative multitasking, the program was divided into four active tas
 
 Figure 5. Task diagram showing periods, priorities, and shared data used for inter-task communication. 
 
-As shown in Figure 5, the line task and wall task are responsible for setting several Boolean flags which are shared with the motor tasks. These flags indicate external events that are detected by the sensors, such as wall distance threshold, line detection, black background detection, pivot completion, and lane change completion. The wall task also shares several float values with the motor tasks, including the setpoint deltas for closed-loop motor control and measured heading. A detailed list of shared variables and a description of each is included in the `README.md` file in the GitHub project repository. 
+As shown in Figure 5, the line task and wall task are responsible for setting several Boolean flags which are shared with the motor tasks. These flags indicate external events that are detected by the sensors, such as wall distance threshold, line detection, black background detection, pivot completion, and lane change completion. The wall task also shares several float values with the motor tasks, including the setpoint deltas for closed-loop motor control and measured heading. A detailed list of shared variables and a description of each is included in the `README.md` file in the [GitHub project repository](https://github.com/RT5x/ME-4305). 
 
 ### Motor Task State Map
 
