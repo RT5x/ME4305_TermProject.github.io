@@ -1,4 +1,4 @@
-## Task Diagram
+### Task Diagram
 To enable cooperative multitasking, the program was divided into four active tasks, each with a specified priority and period. The first two tasks are for the left and right motors, respectively, which have ownership of the motors and encoders and are responsible for reading from the encoders and establishing the state transition logic for course navigation. The next task is the line-following task, which interfaces with the IMU and IR sensor array to update wheel velocity setpoints for the motor tasks for closed-loop line following. The final task is the wall detection task, which uses an ultrasonic sensor to compute distance to determine if the wall is detected in the parking garage. The task diagram for the cooperative task interface is shown below.
 
 ![Task diagram for the final implementation of the term project.]({{ '/assets/task-diagram.png' | relative_url }})
@@ -7,7 +7,7 @@ Figure 5. Task diagram showing periods, priorities, and shared data used for int
 
 As shown in Figure 5, the line task and wall task are responsible for setting several Boolean flags which are shared with the motor tasks. These flags indicate external events that are detected by the sensors, such as wall distance threshold, line detection, black background detection, pivot completion, and lane change completion. The wall task also shares several float values with the motor tasks, including the setpoint deltas for closed-loop motor control and measured heading. A detailed list of shared variables and a description of each is included in the `README.md` file in the GitHub project repository. 
 
-## Motor Task State Map
+### Motor Task State Map
 
 The task state map shows the possible motor states at each point in the course. This includes in-place pivots, lane changing, line following, forward motion, reverse motion, and stopping. The motor task state mapping for the course is shown below.
 
@@ -23,7 +23,7 @@ The position of the cup is determined by tracking the wheel encoder position, wh
 After the 200mm line, Romi resumes line following once a line is detected and enters Checkpoint #5, after which line following continues through the slalom until a white background is detected at Checkpoint #7. At this point, Romi pivots by 45 degrees (clockwise) and reverses in a straight line to Checkpoint #8.
 
 
-## PI Motor Control
+### Closed-Loop Motor Control
 To allow for closed-loop controller for the motors, inner wheel-velocity feedback loops and an outer-loop control structure were implemented. The outer-loop request changes the velocity setpoints used for the left and right wheels, while the inner-loop PI controller commands voltage requests to the motor based on the specified velocity setpoint. The block diagram from the closed-loop motor control structure is shown below.
 
 ![Block diagram for the closed-loop PI motor controller.]({{ '/assets/block-diagram.png' | relative_url }})
