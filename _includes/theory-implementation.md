@@ -1,6 +1,6 @@
 # Task Structure
 
-The overall task structure of the firmware utilizes a priority scheduler to dispatch tasks designed in the spirit of cooperative multitasking. This means that each task is assigned a dedicated period and priority, where higher priority tasks are dispatched before lower priority tasks if both are ready at the same time. The scheduled tasks were created such that each individual task is solely responsible for interfacing with its task-specific hardware or sensor. The active tasks include two motor tasks, line task, and wall detection task. The two motor tasks have ownership of the left and right DC motors and encoders, respectively for speed control and tracking course progress. The line task has ownership of the IMU and IR sensor for pivoting and line following. The wall detector task has ownership of the ultrasonic sensor for computing distance to the wall to prevent collisions. This task organization structure ensures that other tasks cannot overwrite data obtained from a sensor or request conflicting commands after they has been collected or requested by one task. For the final implementation, a low-priority garbage collector task was also implemented in the cooperative scheduler. The purpose of the garbage collector task is to periodically free unallocated memory in RAM to prevent memory allocation errors or memory leaks. The specified periods and priorities for each task are shown below.
+The overall task structure of the firmware utilizes a priority scheduler to dispatch tasks designed in the spirit of cooperative multitasking. This means that each task is assigned a dedicated period and priority, where higher priority tasks are dispatched before lower priority tasks if both are ready at the same time. The scheduled tasks were created such that each individual task is solely responsible for interfacing with its task-specific hardware or sensor. The active tasks include two motor tasks, line task, and wall detection task. The two motor tasks have ownership of the left and right DC motors and encoders, respectively for speed control and tracking course progress. The line task has ownership of the IMU and IR sensor for pivoting and line following. The wall detector task has ownership of the ultrasonic sensor for computing distance to the wall to prevent collisions. This task organization structure ensures that tasks cannot overwrite data obtained from a sensor or request conflicting commands after they have been collected or requested by another task. For the final implementation, a low-priority garbage collector task was also implemented in the cooperative scheduler. The purpose of the garbage collector task is to periodically free unallocated memory in RAM to prevent memory allocation errors or memory leaks. The specified periods and priorities for each task are shown below.
 
 Table 1. List of scheduled tasks, periods, and priorities.
 
@@ -10,7 +10,7 @@ Table 1. List of scheduled tasks, periods, and priorities.
 | Left Motor Task | Left motor and encoder | 2 | 10 ms | Motor tasks have relatively high priority to coordinate timing-critical state transitions and perform frequent motor control. |
 | Right Motor Task | Right motor and encoder | 2 | 10 ms | Motor tasks have relatively high priority to coordinate timing-critical state transitions and perform frequent motor control. |
 | Line Task | IR Sensor and IMU | 1 | 15 ms | Line task has a medium priority to allow motor controls to execute first while periodically sampling sensors for line following and pivoting. |
-| Garbage Collector Task | None | 0 | 50 ms | The garbage collector should have the lowest priority to allow active tasks to execute and periodically free unused RAM. |
+| Garbage Collector Task | None | 0 | 50 ms | The garbage collector is commissioned as an idle task with the lowest priority to periodically free unused RAM. |
 
 As shown in Table 1, the wall detection task has the highest priority (3), while the garbage collector has the lowest priority (0). Periods were determined from physical testing to minimize latency while still allowing tasks to be serviced frequently according to their specific hardware ownership.
 
@@ -27,21 +27,21 @@ To enable accurate line following, a multi-channel IR reflectance sensor array w
 adc_array_vals = sensor.read_values() 
 y_w = 0
 q = [0] * 13
-w = [0] * 13 # Create arrays for weights
-y = [24 - i * 4 for i in range(13)] # Array representing lateral positions of sensor channels
+w = [0] * 13 # Create arrays for weights [0 to 1]
+y = [24 - i * 4 for i in range(13)] # Array representing lateral positions of sensor channels [mm]
 ...
 for i,ai in enumerate(adc_array_vals):
     q[i] = (ai - W[i])/(B[i]-W[i]) # Compute readings from calibrated Black (B) and White (W) readings for each channel
-    w[i] = min(max(q[i],0),1) # Compute weights for each channel
-    y_w += y[i]*w[i] # Accumulate weighted lateral position
+    w[i] = min(max(q[i],0),1) # Compute weights for each channel [0 to 1]
+    y_w += y[i]*w[i] # Accumulate weighted lateral positions [mm] 
 if sum(w) == 0: # Check if weights sum to zero
     centroid_computed = False
     y_hat = 0
-else: # Compute lateral centroid from weights 
+else: # Compute lateral centroid from weights  [mm]
     y_hat = y_w/sum(w)
     centroid_computed = True
 ```
-As shown in the code above, the lateral centroid is computed from the lateral-position weighted average of the 13 sensor channels. This allows Romi to determine the centroid over a range of the sensor width (~50mm). If all channels read the same value, this indicates that a solid color is detected, and the centroid is set to zero to prevent a division by zero error. A limitation with the implemented method is that centroids are only computed  once every time the line task reads from the IR sensor. This means that task periods, latency, and forward speed have a significant impact on the responsiveness of centroid computation and line following accuracy.
+As shown in the code above, the lateral centroid is computed from the lateral-position weighted average of the 13 sensor channels. This allows Romi to determine the centroid over the range of the sensor width (~50mm). If all channels read the same value, this indicates that a solid color is detected, and the centroid is set to zero to prevent a division by zero error. A limitation with the implemented method is that centroids are only computed  once every time the line task reads from the IR sensor. This means that task periods, latency, and forward speed have a significant impact on the responsiveness of centroid computation and line following accuracy.
 
 # Observer Estimator and Motor Control
 
