@@ -1,4 +1,4 @@
-# Task Structure
+### Task Structure
 
 The overall task structure of the firmware utilizes a priority scheduler to dispatch tasks designed in the spirit of cooperative multitasking. This means that each task is assigned a dedicated period and priority, where higher priority tasks are dispatched before lower priority tasks if both are ready at the same time. The scheduled tasks were created such that each individual task is solely responsible for interfacing with its task-specific hardware or sensor. The active tasks include two motor tasks, line task, and wall detection task. The two motor tasks have ownership of the left and right DC motors and encoders, respectively for speed control and tracking course progress. The line task has ownership of the IMU and IR sensor for pivoting and line following. The wall detector task has ownership of the ultrasonic sensor for computing distance to the wall to prevent collisions. This task organization structure ensures that tasks cannot overwrite data obtained from a sensor or request conflicting commands after they have been collected or requested by another task. For the final implementation, a low-priority garbage collector task was also implemented in the cooperative scheduler. The purpose of the garbage collector task is to periodically free unallocated memory in RAM to prevent memory allocation errors or memory leaks. The specified periods and priorities for each task are shown below.
 
@@ -14,11 +14,11 @@ Table 1. List of scheduled tasks, periods, and priorities.
 
 As shown in Table 1, the wall detection task has the highest priority (3), while the garbage collector has the lowest priority (0). Periods were determined from physical testing to minimize latency while still allowing tasks to be serviced frequently according to their specific hardware ownership.
 
-# State Transitions
+### State Transitions
 
 For the motor task, state transitions occur within the task to allow it to change between modes of operation (pivoting, reverse, line following, lane change, etc.). State transitions are coordinated by the motor task based on external events that occur throughout the course. An explanation of the state transition map for the course navigation is explained in further detail in the Diagrams and Evidence section.
 
-# Line Following and Sensor Feedback
+### Line Following and Sensor Feedback
 
 To enable accurate line following, a multi-channel IR reflectance sensor array was used to determine the averaged reading in each channel after calibration. Once the average values for each channel are computed, the lateral centroid is determined by calculating the weighted lateral position detected by the sensor. The line following controller uses the measured centroids (`y_hat`) and setpoint (`y_hat` = 0 mm) to attempt to minimize the lateral centroid such that the chassis is centered on the line. The firmware implementation of the centroid calculation is shown below.
 
@@ -43,7 +43,7 @@ else: # Compute lateral centroid from weights  [mm]
 ```
 As shown in the code above, the lateral centroid is computed from the lateral-position weighted average of the 13 sensor channels. This allows Romi to determine the centroid over the range of the sensor width (~50mm). If all channels read the same value, this indicates that a solid color is detected, and the centroid is set to zero to prevent a division by zero error. A limitation with the implemented method is that centroids are only computed  once every time the line task reads from the IR sensor. This means that task periods, latency, and forward speed have a significant impact on the responsiveness of centroid computation and line following accuracy.
 
-# Observer Estimator and Motor Control
+### Observer Estimator and Motor Control
 
 A key component of the motor controller was the implementation of an observer to estimate the wheel velocity based on state feedback. The observer combines a first order model of the motor with encoder measurements and the applied voltage to estimate the system state. This allows the observer to minimize measurement noise while maintaining a relatively accurate estimate of the wheel angular velocity. To account for inaccuracies in the motor model, the state space model of the system was augmented by including a disturbance state, which is a representation of inaccuracies in the measured motor gain (𝐾𝑚). This allows the observer to correct for modeling errors in the linear state-space formulation of the system.
 
@@ -73,7 +73,7 @@ Figure 4. Closed-loop step response and limited voltage command for the left mot
 
 As shown in the plots, using the observer estimated velocity for feedback reduces the quantization oscillation amplitude in the computed velocity throughout the step response. This is especially apparent at low speeds, where small encoder displacements between sampels correspond to large changes in the velocity computed with the finite difference method (poor vertical resolution). This shows that the observer was successful in improving the fidelity of velocity estimates and reducing encoder quantization error to improve closed-loop motor control.
 
-# Pivoting and IMU Heading
+### Pivoting and IMU Heading
 
 For in-place pivots and lane changes, the Bosch BNO055 IMU was used for measuring heading [radians] and yaw rate [rad/s]. To accomplish this, the `closedloop.py` module was used to create a closed-loop PI controller with dedicated gains for heading-based pivot control. An excerpt of the pivot controller code in the line following task (`taskline.py`) is shown below. 
 
