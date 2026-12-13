@@ -1,13 +1,19 @@
-# Task Diagram
+## Task Diagram
 To enable cooperative multitasking, the program was divided into four active tasks, each with a specified priority and period. The first two tasks are for the left and right motors, respectively, which have ownership of the motors and encoders and are responsible for reading from the encoders and establishing the state transition logic for course navigation. The next task is the line-following task, which interfaces with the IMU and IR sensor array to update wheel velocity setpoints for the motor tasks for closed-loop line following. The final task is the wall detection task, which uses an ultrasonic sensor to compute distance to determine if the wall is detected in the parking garage. The task diagram for the cooperative task interface is shown below.
 
 ![Task diagram for the final implementation of the term project.]({{ '/assets/task-diagram.png' | relative_url }})
 
-# Motor Task State Map
+Figure 5. Task diagram showing periods, priorities, and shared data used for inter-task communication. 
+
+As shown in Figure 5, the line task and wall task are responsible for setting several Boolean flags which are shared with the motor tasks. These flags indicate external events that are detected by the sensors, such as wall distance threshold, line detection, black background detection, pivot completion, and lane change completion. The wall task also shares several float values with the motor tasks, including the setpoint deltas for closed-loop motor control and measured heading. A detailed list of shared variables and a description of each is included in the `README.md` file in the GitHub project repository. 
+
+## Motor Task State Map
 
 The task state map shows the possible motor states at each point in the course. This includes in-place pivots, lane changing, line following, forward motion, reverse motion, and stopping. The motor task state mapping for the course is shown below.
 
 ![Motor task states throughout the course.]({{ '/assets/maneuvers.png' | relative_url }})
+
+Figure 6. Map of the course progression and corresponding motor task states at each checkpoint.
 
 Between each state, state transitions are assigned based on flags corresponding to the progress made along the course. For example, a state transition from line following to forward movement could occur when the lane change is complete and a white background is detected before entering the parking garage. Each transition is used to develop a predictable sequence of defined behaviors and ensure the motor task behaves cooperatively. 
 
@@ -17,22 +23,24 @@ The position of the cup is determined by tracking the wheel encoder position, wh
 After the 200mm line, Romi resumes line following once a line is detected and enters Checkpoint #5, after which line following continues through the slalom until a white background is detected at Checkpoint #7. At this point, Romi pivots by 45 degrees (clockwise) and reverses in a straight line to Checkpoint #8.
 
 
-# PI Motor Control
-To develop the closed-loop controller for the system, inner wheel-velocity feedback loops and an outer-loop control structure were implemented. The outer-loop request changes the velocity setpoints used for the left and right wheels, while the inner-loop PI controller commands voltage requests to the motor based on the specified velocity setpoint. The block diagram from the closed-loop motor control structure is shown below.
+## PI Motor Control
+To allow for closed-loop controller for the motors, inner wheel-velocity feedback loops and an outer-loop control structure were implemented. The outer-loop request changes the velocity setpoints used for the left and right wheels, while the inner-loop PI controller commands voltage requests to the motor based on the specified velocity setpoint. The block diagram from the closed-loop motor control structure is shown below.
 
 ![Block diagram for the closed-loop PI motor controller.]({{ '/assets/block-diagram.png' | relative_url }})
+
+Figure 7. Block diagram for the closed-loop PI motor controller with saturation and anti-windup.
 
 The closed-loop PI controller implements proportional and conditional integral (PI) control based on proportional and integral gains, respectively. The logic for setpoint changes is run in the line following task, and the inner-loop motor controller is a separate module that is imported into each motor task. The velocity error (e) is calculated as the difference between the velocity setpoint (Ω_sp), and the measured angular velocity of the corresponding wheel as measured by the encoders (Ω_meas). Once the error is computed, its sign is compared with the saturated actuating signal (a*). If there is no saturation (a ≠ a*) and the error and saturated output have the same sign, then integral action is enabled. Otherwise, integral action will be set to zero (disabled), which prevents integral windup that would occur if the PI controller were to continuously accumulate actuation power from the integral term. The actuating voltage is then computed as the sum of the proportional and integral control terms. 
 To ensure that the motor does not receive a voltage that exceeds the hardware limits of the motor driver, the actuating voltage is limited based on the maximum and minimum supply voltages of the battery (V_min<V<V_max). The battery voltage was measured with a digital multimeter to be V_bat = 7.3 V. Using this value, the saturation limits were set as V_min=-7.3 V and V_max=+7.3 V. 
 The outer-loop controller is to be implemented in the line task, which takes measured analog outputs from the IR sensor array and computes the lateral centroid of the chassis with respect to the center of the line. Computed centroids are used to produce updates to the wheel setpoints by adding or subtracting the change in angular velocity required to correct for the lateral misalignment. 
 In addition, a selector switch is implemented to select between line following mode and lane change mode based on the value of several Boolean flags. This allows the setpoint updates to be computed with line following control (centroid minimization) or lane change control (yaw rate control). 
 
-# Ultrasonic Sensor Wall Detection Algorithm
+## Ultrasonic Sensor Wall Detection
 
 The wall detector task uses an ultrasonic sensor for range finding to detect the wall and prevent collisions. The flowchart for the wall detector algorithm is shown in below.
 
 ![Flowchart for the ultrasonic sensor wall detection algorithm.]({{ '/assets/ultrasonic.png' | relative_url }})
 
-Flowchart for the ultrasonic sensor wall detection algorithm.
+Figure 8. Flowchart for the ultrasonic sensor wall detection algorithm.
 
 The sensor starts with pin initialization and checks if it is required to activate. Once active, the ultrasonic sensor sends ultrasonic pulses and waits for the returned echo. The program computes the elapsed time between the beginning and end of each pulse and converts the elapsed time to a computed distance using the speed of sound. Finally, the program checks if the distance is less than the minimum threshold (~4 cm), indicating that the wall has been detected. If not, the cycle repeats until the wall is detected by the ultrasonic sensor. Once the wall is detected, the algorithm returns to the activation check state, and the ultrasonic sensor is disabled.
