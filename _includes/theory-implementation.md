@@ -1,8 +1,19 @@
 # Task Structure
 
-The overall task structure of the firmware utilizes a priority scheduler to dispatch tasks designed in the spirit of cooperative multitasking. This means that each task is assigned a dedicated period and priority, where higher priority tasks are dispatched before lower priority tasks if both are ready at the same time. 
+The overall task structure of the firmware utilizes a priority scheduler to dispatch tasks designed in the spirit of cooperative multitasking. This means that each task is assigned a dedicated period and priority, where higher priority tasks are dispatched before lower priority tasks if both are ready at the same time. The scheduled tasks were created such that each individual task is solely responsible for interfacing with its task-specific hardware or sensor. The active tasks include two motor tasks, line task, and wall detection task. The two motor tasks have ownership of the left and right DC motors and encoders, respectively for speed control and tracking course progress. The line task has ownership of the IMU and IR sensor for pivoting and line following. The wall detector task has ownership of the ultrasonic sensor for computing distance to the wall to prevent collisions. This task organization structure ensures that other tasks cannot overwrite data obtained from a sensor or request conflicting commands after they has been collected or requested by one task. For the final implementation, a low-priority garbage collector task was also implemented in the cooperative scheduler. The purpose of the garbage collector task is to periodically free unallocated memory in RAM to prevent memory allocation errors or memory leaks. The specified periods and priorities for each task are shown below.
+
+Table 1. List of scheduled tasks, periods, and priorities.
+| Task | Hardware Access | Priority | Period | Justification |
+| --- | --- | --- | --- | --- |
+| Wall Task | Ultrasonic Sensor | 3 | 20 ms | Wall detection has priority over all other tasks to ensure the ultrasonic sensor is serviced promptly to prevent a collision. |
+| Left Motor Task | Left motor and encoder | 2 | 10 ms | Motor tasks have relatively high priority to coordinate timing-critical state transitions and perform frequent motor control. |
+| Right Motor Task | Right motor and encoder | 2 | 10 ms | Motor tasks have relatively high priority to coordinate timing-critical state transitions and perform frequent motor control. |
+| Line Task | IR Sensor and IMU | 1 | 15 ms | Line task has a medium priority to allow motor controls to execute first while periodically sampling sensors for line following and pivoting. |
+| Garbage Collector Task | None | 0 | 50 ms | The garbage collector should have the lowest priority to allow active tasks to execute and periodically free unused RAM. |
 
 # State Transitions
+
+For the motor task, state transitions occur within the task to allow it to change between modes of operation (pivoting, reverse, line following, lane change, etc.). State transitions are coordinated by the motor task based on external events that occur throughout the course. An explanation of the state transition map for the course navigation is explained in further detail in the Diagrams and Evidence section.
 
 # Line Following and Sensor Feedback
 
@@ -47,7 +58,7 @@ The observer was implemented in firmware as a dedicated module which takes in th
         self.x_hat = (np.dot(self.Ao, self.x_hat)
                       + np.dot(self.Bo, w))
 ```
-In the code snipped above, `Ao` and `Bo` are the discrete observer state matrices, `x_hat` is the estimated state vector, and `w` is the input vector of known information. The `update()` method is called during motor control updates to update the state of the observer estimate. The observer state matrices were determined from dedicated tuning performed on the motors to identify a sufficient set of gains to minimize encoder quantization error and maximize resolution of the step response with a fixed sample period (10 ms). To determine the accuracy of the observer velocity estimate, several step response tests were performed at low speed with the observer velocity estimate and the encoder finite difference method for estimating velocity. The step response for the left motor step response with the tuned observer is shown below.
+In the code snippet above, `Ao` and `Bo` are the discrete observer state matrices, `x_hat` is the estimated state vector, and `w` is the input vector of known information. The `update()` method is called during motor control updates to update the state of the observer estimate. The observer state matrices were determined from dedicated tuning performed on the motors to identify a sufficient set of gains to minimize encoder quantization error and maximize resolution of the step response with a fixed sample period (10 ms). To determine the accuracy of the observer velocity estimate, several step response tests were performed at low speed with the observer velocity estimate and the encoder finite difference method for estimating velocity. The step response for the left motor step response with the tuned observer is shown below.
 
 ![Low speed step response with observer feedback.]({{ '/assets/observer-feedback-low.png' | relative_url }})
 
