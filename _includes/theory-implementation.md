@@ -11,6 +11,8 @@ Table 1. List of scheduled tasks, periods, and priorities.
 | Line Task | IR Sensor and IMU | 1 | 15 ms | Line task has a medium priority to allow motor controls to execute first while periodically sampling sensors for line following and pivoting. |
 | Garbage Collector Task | None | 0 | 50 ms | The garbage collector should have the lowest priority to allow active tasks to execute and periodically free unused RAM. |
 
+As shown in Table 1, the wall detection task has the highest priority (3), while the garbage collector has the lowest priority (0). Periods were determined from physical testing to minimize latency while still allowing tasks to be serviced frequently according to their specific hardware ownership.
+
 # State Transitions
 
 For the motor task, state transitions occur within the task to allow it to change between modes of operation (pivoting, reverse, line following, lane change, etc.). State transitions are coordinated by the motor task based on external events that occur throughout the course. An explanation of the state transition map for the course navigation is explained in further detail in the Diagrams and Evidence section.
