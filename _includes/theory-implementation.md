@@ -59,4 +59,23 @@ As shown in the plots, using the observer estimated velocity for feedback reduce
 
 # Pivoting and IMU Heading
 
-For in-place pivoting and lane changing, the Bosch BNO055 IMU was used for measuring heading and yaw rate during turns. 
+For in-place pivoting and lane changing, the Bosch BNO055 IMU was used for measuring heading and yaw rate during turns. To accomplish this, the `closedloop.py` module was used to create a closed-loop PI controller with dedicated gains for pivot control. An excerpt of the pivot control code in the line following task is shown below. 
+
+```python
+ if (self.shared["pivot_in_progress"] and not self.shared["pivot_complete"]): # In-place pivoting request
+    heading = self.imu.euler()[0] # Get current heading from IMU [rad]
+    self.shared["meas_heading"] = heading # Measured heading [rad]
+    step = (heading - prev_heading + pi) % (2*pi) - pi # Compute delta from previous heading [radians]
+    self.shared["delta_psi"] += step # Accumulate angular heading deviation
+    prev_heading = heading # Update previous heading 
+    e_psi = (self.shared["requested_pivot_angle"] - self.shared["meas_heading"] + pi) % (2*pi) - pi # Compute heading error from requested pivot angle [rad]
+    if abs(e_psi) <= pivot_angle_tol: # Pivot completed
+        self.shared["setpoint_delta"] = 0.0
+        self.shared["pivot_complete"] = True
+        self.shared["pivot_requested"] = False
+        controller_pivot.reset()
+    else: # Pivot incomplete, update setpoint
+        self.shared["setpoint_delta"] = controller_pivot.actuation_signal(-e_psi)
+```
+
+After sampling heading from the IMU, the line task accumulates changes in heading computes the error compared to the requested pivot angle. The error is used by the heading controller to output `setpoint_delta`, which represents a change in angular velocity for the wheel. The change in setpoint is supplied as the new setpoint for the motors for in-place pivoting until the desired pivot angle is reached. Pivot completion is detected using `pivot_angle_tol`, which is the angular tolerance for heading error accepted as a complete pivot. For the final implementation, a pivot angle tolerance of 0.03 radians was used. This value was determined through tuning of the pivot controller to provide a compromise between pivot accuracy and speed. With very tight angular tolerances, the pivot controller takes significantly longer to reach the desired setpoint. However, if the tolerance is too loose, Romi may be misaligned heading into the next section and miss a checkpoint. For this project, pivot accuracy was of utmost importance since many of the maneuvers throughout the course required accurate heading alignment to successfully execute.
