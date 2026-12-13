@@ -36,12 +36,22 @@ To ensure that the motor does not receive a voltage that exceeds the hardware li
 
 The outer-loop controller is implemented in the line task, which takes measured analog outputs from the IR sensor array and computes the lateral centroid of the chassis with respect to the center of the line. Computed centroids are used to produce updates to the wheel setpoints by adding or subtracting the change in angular velocity for each wheel required to correct for the lateral misalignment. Selection between line following mode and lane change mode for setpoint control is based on the value of shared Boolean flags. This allows setpoint updates to be computed using line following (centroid minimization) or lane change control (yaw rate control). 
 
+### Motor PWM Control and Observer Feedback
+
+For controlling the speed of the DC motors, pulse-width modulation (PWM) control is used to provide the motors with an average voltage as determined by the duty cycle [%]. A flowchart showing the conversion of control commands into PWM outputs used by the motors and the observer feedback integration is shown in Figure 8.
+
+![Flowchart for the motor PWM command generation.]({{ '/assets/motor-controls.png' | relative_url }})
+
+Figure 8. Flowchart for motor PWM control, observer feedback, and encoder angle conversion.
+
+As shown in Figure 8, the observer state is updated based on the measured accumulated wheel position [rad] from the encoders, and the limited voltage command [V] provided by the motor controller. The observer uses these two quantities to estimate the velocity of the wheel [rad/s], which it provides to the motor controller as the 'actual' wheel velocity used in the error calculation. The setpoint for motor control is set in the motor task, with changes made to the setpoints by the line task for line following. Once the setpoint and motor velocity are determined, the motor task uses closed-loop discrete PI control to generate the required limited voltage command [V] that should be applied to the motor to reach the velocity setpoint. The limited voltage command is converted to a PWM duty cycle using the battery voltage (`V_bat`) as the maximum voltage corresponding to a duty cycle of 100%, and 0 V corresponding to a duty cycle of 0%. The motor driver applies the resulting PWM duty cycle to the motor, and the encoder measures the position of the rotor. To calculate the wheel position, the encoder count is converted to revolutions by dividing by the encoder CPR (Counts Per Revolution) and the gear ratio between the motor and wheel (119.76). Once the angle is converted to radians, the accumulated angular position is provided back to the observer to update the state of the velocity estimate.
+
 ### Ultrasonic Sensor Wall Detection
 
 The wall detector task uses an ultrasonic sensor for range finding to detect the wall and prevent collisions. The flowchart for the wall detector algorithm is shown in below.
 
 ![Flowchart for the ultrasonic sensor wall detection algorithm.]({{ '/assets/ultrasonic.png' | relative_url }})
 
-Figure 8. Flowchart for the ultrasonic sensor wall detection algorithm.
+Figure 9. Flowchart for the ultrasonic sensor wall detection algorithm.
 
 The sensor starts with pin initialization and checks if it is required to activate. Once active, the ultrasonic sensor sends ultrasonic pulses and waits for the returned echo. The program computes the elapsed time between the beginning and end of each pulse and converts the elapsed time to a computed distance using the speed of sound. Finally, the program checks if the distance is less than the minimum threshold (~4 cm), indicating that the wall has been detected. If not, the cycle repeats until the wall is detected by the ultrasonic sensor. Once the wall is detected, the algorithm returns to the activation check state, and the ultrasonic sensor is disabled.
