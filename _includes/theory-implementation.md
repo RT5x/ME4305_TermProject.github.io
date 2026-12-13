@@ -5,6 +5,29 @@
 
 # Line Following and Sensor Feedback
 
+To enable accurate line following, a multi-channel IR reflectance sensor array was used to determine the averaged reading in each channel after calibration. Once the average values for each channel are computed, the lateral centroid is determined by calculating the weighted lateral position detected by the sensor. The line following controller uses the measured centroids (`y_hat`) and setpoint (`y_hat` = 0 mm) to attempt to minimize the lateral centroid such that the chassis is centered on the line. The firmware implementation of the centroid calculation is shown below.
+
+```python
+# Read from IR sensor using Analog-to-Digital Converter (ADC) and store value for each channel in array
+adc_array_vals = sensor.read_values() 
+y_w = 0
+q = [0] * 13
+w = [0] * 13 # Create arrays for weights
+y = [24 - i * 4 for i in range(13)] # Array representing lateral positions of sensor channels
+...
+for i,ai in enumerate(adc_array_vals):
+    q[i] = (ai - W[i])/(B[i]-W[i]) # Compute readings from calibrated Black (B) and White (W) readings for each channel
+    w[i] = min(max(q[i],0),1) # Compute weights for each channel
+    y_w += y[i]*w[i] # Accumulate weighted lateral position
+if sum(w) == 0: # Check if weights sum to zero
+    centroid_computed = False
+    y_hat = 0
+else: # Compute lateral centroid from weights 
+    y_hat = y_w/sum(w)
+    centroid_computed = True
+```
+As shown in the code above, the lateral centroid is computed from the lateral-position weighted average of the 13 sensor channels. This allows Romi to determine the centroid over a range of the sensor width (~50mm). If all channels read the same value, this indicates that a solid color is detected, and the centroid is set to zero to prevent a division by zero error. A limitation with the implemented method is that centroids are only computed  once every time the line task reads from the IR sensor. This means that task periods, latency, and forward speed have a significant impact on the responsiveness of centroid computation and line following accuracy.
+
 # Observer Estimator and Motor Control
 
 A key component of the motor controller was the implementation of an observer to estimate the wheel velocity based on state feedback. The observer combines a first order model of the motor with encoder measurements and the applied voltage to estimate the system state. This allows the observer to minimize measurement noise while maintaining a relatively accurate estimate of the wheel angular velocity. To account for inaccuracies in the motor model, the state space model of the system was augmented by including a disturbance state, which is a representation of inaccuracies in the measured motor gain (𝐾𝑚). This allows the observer to correct for modeling errors in the linear state-space formulation of the system.
@@ -32,7 +55,4 @@ As shown in the plot, using the observer estimated velocity for feedback reduces
 
 # Pivoting and IMU Heading
 
-# Wall Detection
-
-
-Explain the principles behind your design and how you turned them into working code. Describe the final task structure, state transitions, feedback loops, and algorithms that mattered. For example, trace how a steering decision becomes wheel-speed requests and how the wheel controllers act on them. Include short, well-chosen code excerpts where they help explain a technique.
+For in-place pivoting and lane changing, the Bosch BNO055 IMU was used for measuring heading and yaw rate during turns. 
