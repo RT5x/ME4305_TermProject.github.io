@@ -1,5 +1,6 @@
 # Task Structure
 
+The overall task structure of the firmware utilizes a priority scheduler to dispatch tasks designed in the spirit of cooperative multitasking. This means that each task is assigned a dedicated period and priority, where higher priority tasks are dispatched before lower priority tasks if both are ready at the same time. 
 
 # State Transitions
 
@@ -47,11 +48,14 @@ The observer was implemented in firmware as a dedicated module which takes in th
                       + np.dot(self.Bo, w))
 ```
 In the code snipped above, `Ao` and `Bo` are the discrete observer state matrices, `x_hat` is the estimated state vector, and `w` is the input vector of known information. The `update()` method is called during motor control updates to update the state of the observer estimate. The observer state matrices were determined from dedicated tuning performed on the motors to identify a sufficient set of gains to minimize encoder quantization error and maximize resolution of the step response with a fixed sample period (10 ms). To determine the accuracy of the observer velocity estimate, several step response tests were performed at low speed with the observer velocity estimate and the encoder finite difference method for estimating velocity. The step response for the left motor step response with the tuned observer is shown below.
+
 ![Low speed step response with observer feedback.]({{ '/assets/observer-feedback-low.png' | relative_url }})
+
 ![High-speed step response with observer feedback]({{ '/assets/observer-feedback-high.png' | relative_url }})
+
 Velocity step responses with finite difference method from encoder counts and estimated velocity from the tuned disturbance observer.
 
-As shown in the plot, using the observer estimated velocity for feedback reduces the quantization oscillation amplitude in the computed velocity throughout the step response. This shows that the observer was successful in improving the fidelity of velocity estimates and reducing encoder quantization error to improve closed-loop motor control.
+As shown in the plots, using the observer estimated velocity for feedback reduces the quantization oscillation amplitude in the computed velocity throughout the step response. This is especially apparent at low speeds, where small encoder displacements between sampels correspond to large changes in the velocity computed with the finite difference method (poor vertical resolution). This shows that the observer was successful in improving the fidelity of velocity estimates and reducing encoder quantization error to improve closed-loop motor control.
 
 # Pivoting and IMU Heading
 
