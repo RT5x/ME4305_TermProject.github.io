@@ -61,35 +61,37 @@ The observer was implemented in firmware as a dedicated module which takes in th
         self.x_hat = (np.dot(self.Ao, self.x_hat)
                       + np.dot(self.Bo, w))
 ```
-In the code snippet above, `Ao` and `Bo` are the discrete observer state matrices, `x_hat` is the estimated state vector, and `w` is the input vector of known information. The `update()` method is called during motor control updates to update the state of the observer estimate. The observer state matrices were determined from dedicated tuning performed on the motors to identify a sufficient set of gains to minimize encoder quantization error and maximize resolution of the step response with a fixed sample period (10 ms). To determine the accuracy of the observer velocity estimate, several step response tests were performed at low speed with the observer velocity estimate and the encoder finite difference method for estimating velocity. The step response for the left motor step response with the tuned observer is shown below.
+In the code snippet above, `Ao` and `Bo` are the discrete observer state matrices, `x_hat` is the estimated state vector, and `w` is the input vector of known information. The `update()` method is called during motor control updates to update the state of the observer estimate. The observer state matrices were determined from dedicated tuning performed on the motors to identify a sufficient set of gains to minimize encoder quantization error and maximize resolution of the step response with a fixed sample period (10 ms). To determine the accuracy of the observer velocity estimate, several step response tests were performed at low speed with the observer velocity estimate and the encoder finite difference method for estimating velocity. The velocity step responses and limited voltage commands [V] for the left motor encoder readings and estimated velocities with the tuned observer are shown below.
 
 ![Low speed step response with observer feedback.]({{ '/assets/observer-feedback-low.png' | relative_url }})
 
+Figure 3. Closed-loop step response and limited voltage command for the left motor at low speed [2 rad/s] with computed encoder speeds (finite difference method) and observer velocity estimate.
+
 ![High-speed step response with observer feedback]({{ '/assets/observer-feedback-high.png' | relative_url }})
 
-Velocity step responses with finite difference method from encoder counts and estimated velocity from the tuned disturbance observer.
+Figure 4. Closed-loop step response and limited voltage command for the left motor at high speed [12 rad/s] with computed encoder speeds (finite difference method) and observer velocity estimate.
 
 As shown in the plots, using the observer estimated velocity for feedback reduces the quantization oscillation amplitude in the computed velocity throughout the step response. This is especially apparent at low speeds, where small encoder displacements between sampels correspond to large changes in the velocity computed with the finite difference method (poor vertical resolution). This shows that the observer was successful in improving the fidelity of velocity estimates and reducing encoder quantization error to improve closed-loop motor control.
 
 # Pivoting and IMU Heading
 
-For in-place pivoting and lane changing, the Bosch BNO055 IMU was used for measuring heading and yaw rate during turns. To accomplish this, the `closedloop.py` module was used to create a closed-loop PI controller with dedicated gains for pivot control. An excerpt of the pivot control code in the line following task is shown below. 
+For in-place pivots and lane changes, the Bosch BNO055 IMU was used for measuring heading [radians] and yaw rate [rad/s]. To accomplish this, the `closedloop.py` module was used to create a closed-loop PI controller with dedicated gains for heading-based pivot control. An excerpt of the pivot controller code in the line following task (`taskline.py`) is shown below. 
 
 ```python
- if (self.shared["pivot_in_progress"] and not self.shared["pivot_complete"]): # In-place pivoting request
-    heading = self.imu.euler()[0] # Get current heading from IMU [rad]
+ if (self.shared["pivot_in_progress"] and not self.shared["pivot_complete"]): # In-place pivot requested
+    heading = self.imu.euler()[0] # Read current heading from IMU [rad]
     self.shared["meas_heading"] = heading # Measured heading [rad]
     step = (heading - prev_heading + pi) % (2*pi) - pi # Compute delta from previous heading [radians]
-    self.shared["delta_psi"] += step # Accumulate angular heading deviation
-    prev_heading = heading # Update previous heading 
+    self.shared["delta_psi"] += step # Accumulate angular heading deltas
+    prev_heading = heading # Update previous heading [rad]
     e_psi = (self.shared["requested_pivot_angle"] - self.shared["meas_heading"] + pi) % (2*pi) - pi # Compute heading error from requested pivot angle [rad]
-    if abs(e_psi) <= pivot_angle_tol: # Pivot completed
+    if abs(e_psi) <= pivot_angle_tol: # Pivot complete if calculated error is within allowable tolerance
         self.shared["setpoint_delta"] = 0.0
         self.shared["pivot_complete"] = True
         self.shared["pivot_requested"] = False
         controller_pivot.reset()
-    else: # Pivot incomplete, update setpoint
+    else: # Pivot incomplete, update wheel velocity setpoint delta [rad/s]
         self.shared["setpoint_delta"] = controller_pivot.actuation_signal(-e_psi)
 ```
 
-After sampling heading from the IMU, the line task accumulates changes in heading computes the error compared to the requested pivot angle. The error is used by the heading controller to output `setpoint_delta`, which represents a change in angular velocity for the wheel. The change in setpoint is supplied as the new setpoint for the motors for in-place pivoting until the desired pivot angle is reached. Pivot completion is detected using `pivot_angle_tol`, which is the angular tolerance for heading error accepted as a complete pivot. For the final implementation, a pivot angle tolerance of 0.03 radians was used. This value was determined through tuning of the pivot controller to provide a compromise between pivot accuracy and speed. With very tight angular tolerances, the pivot controller takes significantly longer to reach the desired setpoint. However, if the tolerance is too loose, Romi may be misaligned heading into the next section and miss a checkpoint. For this project, pivot accuracy was of utmost importance since many of the maneuvers throughout the course required accurate heading alignment to successfully execute.
+After sampling heading from the IMU, the line task accumulates changes in heading and computes the error compared to the requested pivot angle (`e_psi`). The error is used by the heading controller to output `setpoint_delta`, which represents a change in angular velocity [rad/s] for the wheel. The change in setpoint is supplied as the new setpoint for the motors for in-place pivoting until the desired pivot angle is reached. Pivot completion is detected using `pivot_angle_tol`, which is the angular tolerance for heading error accepted as a complete pivot. For the final implementation, a pivot error angular tolerance of ±0.03 radians (±1.72°) was used. This value was determined through repeated tuning of the pivot controller, which provides a compromise between pivot accuracy and speed. With very tight angular tolerances, the pivot controller requires more time to position heading within the required error margin for the desired pivot angle. However, if the heading error margin is too large, the chassis may be misaligned as it progresses into the next section and miss a checkpoint. For this reason, the final heading reached following an in-place pivots must be closely aligned with the global axes since maneuvers throughout the course require accurate heading alignment to successfully transition between sections.
